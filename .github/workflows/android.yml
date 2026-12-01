@@ -36,13 +36,14 @@ jobs:
       - name: Extract Android project
         run: unzip -q CastBrowser-Android-Studio.zip -d project
 
-      - name: Fix Java and Kotlin compatibility
+        
+      - name: Fix Java, Kotlin, and source code
         run: |
           python3 - <<'PY'
           from pathlib import Path
 
-          p = Path("project/CastBrowser/app/build.gradle.kts")
-          s = p.read_text()
+          gradle_file = Path("project/CastBrowser/app/build.gradle.kts")
+          s = gradle_file.read_text()
 
           s = s.replace(
               '    defaultConfig {',
@@ -58,8 +59,14 @@ jobs:
               defaultConfig {'''
           )
 
-          p.write_text(s)
+          gradle_file.write_text(s)
+
+          source = Path("project/CastBrowser/app/src/main/java/com/example/castbrowser/MainActivity.kt")
+          code = source.read_text()
+          code = code.replace("singleLine = true", "maxLines = 1")
+          source.write_text(code)
           PY
+
 
       - name: Build APK
         run: gradle -p project/CastBrowser --no-daemon assembleDebug
